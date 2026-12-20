@@ -10,7 +10,7 @@ OpenWorkProof（OWP）是一套面向 Agent 开发者和团队的开源工具。
 
 是否接受或拒绝结果，仍由人作出最终决定。接入 MCP 是给 Agent 增加工具；保护 Codex 任务需要另外配置并开启 Guard。
 
-[本地核验一份签名样例](https://openworkproof.com/docs/verify-evidence/?lang=zh-CN&utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_cn) · 查看合成证据包，了解哪些决定仍需复核人作出。
+[本地核验一份签名样例](https://openworkproof.com/zh-cn/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_cn) · 查看合成证据包，了解哪些决定仍需复核人作出。
 
 [开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [文档](#文档入口) · [社区](#社区与参与)
 
