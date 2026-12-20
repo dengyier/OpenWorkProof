@@ -12,6 +12,8 @@ OpenWorkProof (OWP) is an open-source toolkit for developers and teams using AI 
 
 You keep the final decision to accept or reject the result. Connecting OWP to an agent gives it tools; protection of a Codex task requires a separate Guard setup.
 
+[Verify a signed sample locally](https://openworkproof.com/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_en) · Inspect a synthetic evidence bundle and see which decision remains with the reviewer.
+
 [Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Docs](#documentation) · [Community](#community-and-contributing)
 
 Current release: **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)

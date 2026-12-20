@@ -34,7 +34,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/dengyier/OpenWorkProof"
+Homepage = "https://openworkproof.com/"
+Documentation = "https://openworkproof.com/docs/"
+"Verify a sample" = "https://openworkproof.com/docs/verify-evidence/"
 Repository = "https://github.com/dengyier/OpenWorkProof"
 Issues = "https://github.com/dengyier/OpenWorkProof/issues"
 
