@@ -57,4 +57,6 @@ python3.12 -m venv .venv
 
 ## License
 
+The contribution terms below concern the existing open-source project. They do not extend to the new browser reviewer files listed in the [separate usage notice](commercial/LICENSE.md).
+
 By contributing, you agree that your contributions will be licensed under the Apache-2.0 License.

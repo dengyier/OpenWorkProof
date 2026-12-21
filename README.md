@@ -1,8 +1,18 @@
-# OpenWorkProof
+# OpenWorkProof Commercial v1.6.2
 
 <!-- mcp-name: io.github.dengyier/OpenWorkProof -->
 
-**English** · [简体中文](https://github.com/dengyier/OpenWorkProof/blob/main/README_zh-CN.md)
+**English** · [简体中文](https://github.com/dengyier/OpenWorkProof/blob/codex/commercial-v1.6.2/README_zh-CN.md)
+
+What happens if someone adds `tests/` to an AI agent’s write list after approval? Check the signature in your browser, restore the signed order and save a local JSON report.
+
+[Try on Hugging Face](https://huggingface.co/spaces/dengyier/openworkproof) · [Reviewer source](https://github.com/dengyier/OpenWorkProof/tree/codex/commercial-v1.6.2/commercial) · [Licensing inquiries](https://openworkproof.com/commercial-licensing/)
+
+This independent edition pairs the original Python release 1.6.1 with a new source-available browser reviewer. Only the three new files listed in the [usage notice](https://github.com/dengyier/OpenWorkProof/blob/codex/commercial-v1.6.2/commercial/LICENSE.md) have separate commercial terms. Core (Apache 2.0) and aisoc (MIT) keep their licenses. The open-source guidance, installation and contribution instructions below concern the Python project.
+
+## OpenWorkProof Python 1.6.1
+
+[Original Chinese documentation](https://github.com/dengyier/OpenWorkProof/blob/main/README_zh-CN.md)
 
 Contributors: dengyier & Tim Shing（成孝添）
 
@@ -16,7 +26,7 @@ You keep the final decision to accept or reject the result. Connecting OWP to an
 
 [Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Docs](#documentation) · [Community](#community-and-contributing)
 
-Current release: **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
+Python package **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
 
 ## What can you do with it?
 

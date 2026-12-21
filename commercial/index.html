@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-state="checking">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI agent work order verification · OpenWorkProof Commercial v1.6.2</title>
+  <meta name="description" content="Change a signed AI agent work order in your browser. Check how an extra write permission affects its Ed25519 signature, then download a local review report.">
+  <link rel="icon" href="assets/owp-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/work-order.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://openworkproof.com/" data-site="/" target="_blank" rel="noopener">
+      <img src="assets/owp-logo.svg" width="53" height="33" alt="OWP">
+      OpenWorkProof
+    </a>
+    <nav aria-label="Project">
+      <button id="language" lang="zh-CN">中文</button>
+      <a href="https://github.com/dengyier/OpenWorkProof/tree/codex/commercial-v1.6.2" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="lab" aria-labelledby="title">
+      <div class="intro">
+        <div class="kicker"><i></i><span data-key="edition">Commercial v1.6.2</span></div>
+        <h1 id="title" data-key="title">Can the agent edit the tests?</h1>
+        <p data-key="intro">The maintainer signed a work order allowing changes in src/ only. Add tests/ to the write list and check the signature again.</p>
+        <div class="controls">
+          <button id="change" class="primary" aria-controls="order result">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="action-icon" d="M4 12h16M12 4v16"/></svg>
+            <span id="action">Add tests/ to write list</span>
+          </button>
+          <button id="export" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            <span data-key="export">Save report</span>
+          </button>
+        </div>
+        <div class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-key="local">Synthetic data · Checked in your browser</span></div>
+      </div>
+      <div class="stage">
+        <article id="order">
+          <div class="doc-head"><div>
+            <p id="type" class="eyebrow" data-key="type">Signed work order</p>
+            <h2>example/openworkproof</h2>
+            <p class="meta"><span data-key="issued">Issued by</span> maintainer <b>·</b> main</p>
+          </div>
+          <svg id="seal" viewBox="-64 -64 128 128" aria-hidden="true">
+            <g id="rings"></g>
+            <circle r="36"/><circle r="31" class="dotted"/>
+            <path id="mark" d="M-11 0h22"/>
+          </svg></div>
+          <table>
+            <thead><tr><th data-key="folder">Directory</th><th data-key="read">Read</th><th data-key="write">Write</th></tr></thead>
+            <tbody id="permissions"></tbody>
+          </table>
+          <div id="result" role="status" aria-live="polite" aria-atomic="true">
+            <h3 id="verdict">Checking signature…</h3>
+            <p id="explanation"></p>
+          </div>
+          <details>
+            <summary><span data-key="details">Check details</span><span>Ed25519</span></summary>
+            <dl><dt data-key="key">Pinned sample key</dt><dd id="key"></dd>
+              <dt data-key="original">Signed digest</dt><dd id="signed"></dd>
+              <dt data-key="current">Current digest</dt><dd id="current"></dd>
+            </dl>
+          </details>
+        </article>
+      </div>
+    </section>
+    <noscript>Please enable JavaScript to check the signature. 请启用 JavaScript 后再验签。</noscript>
+    <aside>
+      <div>
+        <h2 data-key="about">What this checks</h2>
+        <p data-key="limit">This checks the signature on one historical sample. It cannot confirm live access, the issuer’s real identity, the full evidence bundle or human acceptance.</p>
+        <div class="links">
+          <a data-site="/docs/verify-evidence/" href="https://openworkproof.com/docs/verify-evidence/" target="_blank" rel="noopener" data-key="guide">Verify the full bundle ↗</a>
+          <a href="https://huggingface.co/spaces/dengyier/mcp-retry-lab" target="_blank" rel="noopener" data-key="lab">MCP retry lab ↗</a>
+        </div>
+      </div>
+      <div>
+        <h2 data-key="source">Source &amp; commercial use</h2>
+        <p data-key="terms">Core 1.6.1 (Apache 2.0) and aisoc (MIT) keep their licenses. This browser reviewer is free for study, research, teaching and non-production evaluation. Enterprise production use, external services, product embedding and OEM use require prior written commercial authorization.</p>
+        <div class="links">
+          <a href="https://huggingface.co/spaces/dengyier/openworkproof/resolve/main/openworkproof-commercial-1.6.2.zip?download=true" target="_blank" rel="noopener" data-key="download">Full release source (ZIP) ↓</a>
+          <a data-site="/commercial-licensing/" href="https://openworkproof.com/commercial-licensing/" target="_blank" rel="noopener" data-key="contact">Licensing inquiries ↗</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

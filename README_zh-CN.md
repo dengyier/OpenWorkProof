@@ -1,6 +1,16 @@
-# OpenWorkProof
+# OpenWorkProof 商用版 v1.6.2
 
 [English](README.md) · **简体中文**
+
+试着把 `tests/` 加进一份已签名任务单的写入范围，看看浏览器如何识别这处改动。检查在本地完成，可下载 JSON 报告。
+
+[打开 Hugging Face 验签示例](https://huggingface.co/spaces/dengyier/openworkproof) · [浏览器模块源码](commercial/) · [商业授权咨询](https://openworkproof.com/zh-cn/commercial-licensing/)
+
+本独立发行版包含原版 Python 1.6.1 与新增的浏览器验签模块。只有[使用说明](commercial/LICENSE.md)标明的三个新文件适用单独的商业授权范围。原有的 Core（Apache 2.0）与 aisoc（MIT）保留原许可。下文的开源工具、安装版本和贡献规则均指原 Python 项目。
+
+## OpenWorkProof Python 1.6.1
+
+[原版英文文档](https://github.com/dengyier/OpenWorkProof/blob/main/README.md)
 
 Contributors: dengyier & Tim Shing（成孝添）
 
@@ -14,7 +24,7 @@ OpenWorkProof（OWP）是一套面向 Agent 开发者和团队的开源工具。
 
 [开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [文档](#文档入口) · [社区](#社区与参与)
 
-当前版本：**1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [发行说明](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
+Python 包版本 **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [发行说明](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
 
 ## 能帮你完成哪些事？
 

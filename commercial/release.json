@@ -1,0 +1,14 @@
+{
+  "edition": "OpenWorkProof Commercial",
+  "version": "1.6.2",
+  "upstream_commit": "8a9b2058cd8549b3dc7919519ce4fee8da735f11",
+  "python_version": "1.6.1",
+  "python_sdist_sha256": "8841658c0821c45229a65fb148a9583ee3708ace4ed2ee5c3f0d917d037d89f4",
+  "reviewer_files": [
+    "index.html",
+    "style.css",
+    "review.js"
+  ],
+  "reviewer_notice": "LICENSE.md",
+  "scope": "synthetic-work-order-signature-only"
+}
