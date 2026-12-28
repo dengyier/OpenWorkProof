@@ -11,6 +11,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import sys
 import unicodedata
 
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
@@ -24,11 +25,16 @@ from openworkproof.use_audit import (
 
 _DECISIONS = {"grant", "hold", "retain", "revoke", "stop"}
 _ACTIONS = {"fetched", "prepared", "accepted", "rejected", "viewed", "discarded"}
-_DENIALS = {
+_UPSTREAM = {"upstream_unknown", "upstream_stale", "upstream_gap",
+             "upstream_revoked", "upstream_reapproval"}
+_QUOTA = {"quota_exceeded", "quota_unknown", "quota_pending"}
+_ATTEMPT_ACTIONS = {"prepare", "approve", "reject", "view"}
+_DENIALS = _UPSTREAM | _QUOTA | {
     "revision_conflict", "inactive", "operation_conflict", "stage_conflict", "invalid_source",
     "role_denied", "scope_conflict", "source_changed",
 }
 
+_INGRESS_CODES = _DENIALS | {"ok", "not_current", "unavailable", "clock_regressed"}
 _BOUNDARY = {
     "scope": "signed_local_handover_snapshot",
     "human_acceptance_obtained": False,
@@ -71,7 +77,37 @@ def _authenticate(blob: bytes, key: str, tenant: str, work: str) -> dict:
     return payload
 
 
-def _valid_denial(code, actor, owner, reviewer, current, stage, fetched):
+def _operation(payload, revision):
+    scope = [payload[k] for k in ("purpose", "tenant", "work", "binding")]
+    return hashlib.sha256(_canonical([*scope, revision])).hexdigest()
+
+
+def _check_attempt(event, owner, reviewer):
+    """A signed attempt is request context, not evidence of execution."""
+    item = event["attempt"]
+    _keys(item, "id action revision")
+    _number(item["revision"], 1)
+    action, kind, code = item["action"], event["kind"], event["code"]
+    _check(_text(item["id"], HEX) and type(action) is str and action in _ATTEMPT_ACTIONS,
+           "HANDOVER_ATTEMPT")
+    if kind == "denied":
+        actor = event["actor"]
+        expected = reviewer if action in ("approve", "reject") else owner
+        _check(actor in (owner, reviewer) and (actor != expected) == (code == "role_denied"),
+               "HANDOVER_ATTEMPT_ROLE")
+        if code == "role_denied":
+            return
+        if code == "revision_conflict":
+            _check(item["revision"] != event["revision"], "HANDOVER_ATTEMPT_REVISION")
+            return
+    else:
+        expected = {"fetched":"prepare", "prepared":"prepare", "discarded":"prepare",
+                    "accepted":"approve", "rejected":"reject", "viewed":"view"}
+        _check(expected.get(kind) == action, "HANDOVER_ATTEMPT_ACTION")
+    _check(item["revision"] == event["revision"], "HANDOVER_ATTEMPT_REVISION")
+
+
+def _valid_denial(code, actor, owner, reviewer, current, stage, fetched, action):
     """Check only denials reachable by that role at this stage."""
     if code not in _DENIALS:
         return False
@@ -89,7 +125,17 @@ def _valid_denial(code, actor, owner, reviewer, current, stage, fetched):
         return not current
     if not current or not participant:
         return False
+    if code in _UPSTREAM:
+        return action in (None, "prepare", "view", "approve")
+    if code in _QUOTA:
+        if actor == reviewer:
+            return stage == "prepared" and action in (None, "approve")
+        return stage == "accepted" and action in (None, "view") and code != "quota_exceeded"
     if code in ("invalid_source", "source_changed"):
+        if action == "reject" or (actor == owner and stage != "accepted" and action == "view"):
+            return False
+        if actor == owner and code == "invalid_source" and stage == "accepted" and action == "prepare":
+            return False
         if actor == reviewer:
             return stage == "prepared"
         if code == "invalid_source":
@@ -108,10 +154,10 @@ def _replay(payload: dict) -> dict:
     revision = at = 0
     active = fetched = changed = False
     stage = "idle"
-    scope = [payload[k] for k in ("purpose", "tenant", "work", "binding")]
-
     for seq, event in enumerate(payload["events"], start=1):
-        _keys(event, "seq at kind revision actor operation code expiresAt")
+        has_attempt = type(event) is dict and "attempt" in event
+        _keys(event, "seq at kind revision actor operation code expiresAt" +
+              (" attempt" if has_attempt else ""))
         _number(event["seq"], seq, seq)
         _number(event["at"], at, payload["asOf"])
         at = event["at"]
@@ -121,6 +167,10 @@ def _replay(payload: dict) -> dict:
         kind, actor, op, code = (event[k] for k in ("kind", "actor", "operation", "code"))
         _check(type(kind) is str and type(code) is str)
         role = _identity(actor)
+        if has_attempt:
+            _check_attempt(event, owner, reviewer)
+        attempt = event.get("attempt", {})
+        pending_key = (rev, attempt.get("id"))
         counts[kind] += 1
         if kind in _DECISIONS:
             _check(rev == revision + 1 and op is None and code == "ok", "HANDOVER_REVISION")
@@ -146,12 +196,12 @@ def _replay(payload: dict) -> dict:
                "HANDOVER_REVISION")
         if kind == "denied":
             _check(op is None and _valid_denial(
-                code, actor, owner, reviewer, active and at < end, stage, fetched,
+                code, actor, owner, reviewer, active and at < end, stage, fetched, attempt.get("action"),
             ), "HANDOVER_DENIAL")
             changed |= code == "source_changed"
             continue
         _check(kind in _ACTIONS, "HANDOVER_ACTION")
-        _check(op == hashlib.sha256(_canonical([*scope, rev])).hexdigest(), "HANDOVER_OPERATION")
+        _check(op == _operation(payload, rev), "HANDOVER_OPERATION")
         expected_actor = reviewer if kind in ("accepted", "rejected") else owner
         _check(actor == expected_actor, "HANDOVER_ROLES")
         if kind == "discarded":
@@ -162,20 +212,20 @@ def _replay(payload: dict) -> dict:
             elif stage != "idle":
                 expected_code = "stage_conflict"
             else:
-                expected_code = "source_changed"
-            _check(pending[rev] > 0 and code == expected_code, "HANDOVER_DISCARD")
+                expected_code = code if code in _UPSTREAM else "source_changed"
+            _check(pending[pending_key] > 0 and code == expected_code, "HANDOVER_DISCARD")
             changed |= code == "source_changed"
-            pending[rev] -= 1
+            pending[pending_key] -= 1
             continue
         _check(not changed or kind == "rejected", "HANDOVER_SOURCE_CHANGED")
         _check(active and at < end and code == "ok", "HANDOVER_INACTIVE")
         if kind == "fetched":
             _check(stage == "idle", "HANDOVER_FETCH")
             fetched = True
-            pending[rev] += 1
+            pending[pending_key] += 1
         elif kind == "prepared":
-            _check(stage == "idle" and pending[rev] > 0, "HANDOVER_PREPARE")
-            pending[rev] -= 1
+            _check(stage == "idle" and pending[pending_key] > 0, "HANDOVER_PREPARE")
+            pending[pending_key] -= 1
             stage = kind
         elif kind in ("accepted", "rejected"):
             _check(stage == "prepared", "HANDOVER_RECEIPT")
@@ -199,21 +249,95 @@ def _failure(status: str, reason: str) -> dict:
     return {"verification": status, "receipt": "unknown", "reason": reason, **_BOUNDARY}
 
 
-def verify_handover(blob: bytes, *, key: str, tenant: str, work: str) -> dict:
-    """Return a bounded, non-identifying report for one supplied snapshot."""
+def _verified_snapshot(blob, *, key, tenant, work):
+    """Return the replayed payload only on successful authentication and replay."""
     if not key or not tenant or not work:
-        return _failure("UNKNOWN", "HANDOVER_MISSING_PIN")
+        return _failure("UNKNOWN", "HANDOVER_MISSING_PIN"), None
     try:
-        return _replay(_authenticate(blob, key, tenant, work))
+        payload = _authenticate(blob, key, tenant, work)
+        return _replay(payload), payload
     except InvalidSignature:
-        return _failure("FAILED", "HANDOVER_SIGNATURE")
+        return _failure("FAILED", "HANDOVER_SIGNATURE"), None
     except AuditError as error:
-        return _failure("FAILED", str(error))
+        return _failure("FAILED", str(error)), None
     except (ValueError, RecursionError, UnsupportedAlgorithm):
-        return _failure("FAILED", "HANDOVER_INVALID")
+        return _failure("FAILED", "HANDOVER_INVALID"), None
+
+
+def verify_handover(blob: bytes, *, key: str, tenant: str, work: str) -> dict:
+    """Return the existing non-identifying aggregate, without event projections."""
+    report, _ = _verified_snapshot(blob, key=key, tenant=tenant, work=work)
+    return report
+
+
+def _ingress_claims(payload, records):
+    if records is None:
+        return [], "missing"
+    try:
+        _check(type(records) is list and len(records) <= 10_000)
+        checked = []
+        for row in records:
+            _keys(row, "tenant work operation attempt event revision action layer code at")
+            _number(row["revision"], 1)
+            _number(row["at"])
+            _check(row["work"] == payload["work"] and row["tenant"] == payload["tenant"])
+            _check(row["operation"] == _operation(payload, row["revision"]))
+            _check(_text(row["event"], HEX) and _text(row["attempt"], HEX))
+            _check(type(row["action"]) is str and row["action"] in _ATTEMPT_ACTIONS)
+            _check(type(row["code"]) is str and row["code"] in _INGRESS_CODES)
+            _check(row["layer"] in ("harness", "sandbox", "unknown"))
+            _check(row["code"] != "ok" or row["layer"] == "sandbox")
+            _check(row["layer"] != "unknown" or row["code"] == "unavailable")
+            checked.append(dict(row))
+        return checked, "reported" if checked else "empty"
+    except AuditError:
+        return [], "invalid"
+
+
+def verify_handover_evidence(blob: bytes, *, key: str, tenant: str, work: str,
+                             ingress: list[dict] | None = None) -> dict:
+    """Separate authenticated local events from unverified ingress declarations."""
+    report, payload = _verified_snapshot(blob, key=key, tenant=tenant, work=work)
+    events = []
+    claims, status = [], "unbound"
+    if payload is not None:
+        claims, status = _ingress_claims(payload, ingress)
+        for row in payload["events"]:
+            attempt = row.get("attempt")
+            events.append({
+                "source": "sandbox_signed", "tenant": tenant, "work": work,
+                **{k: row[k] for k in ("seq", "at", "kind", "revision", "code", "operation")},
+                "attempt": attempt,
+                "attemptOperation": _operation(payload, attempt["revision"]) if attempt else None,
+            })
+    return {**report, "signed_events": events, "ingress": claims, "ingress_status": status,
+            "ingress_source": "harness_declaration"}
+
+
+def verified_attempts(blob: bytes, *, key: str, tenant: str, work: str) -> list[dict]:
+    """Project only signed operations with an explicit attempt. Never infer an old ID."""
+    evidence = verify_handover_evidence(blob, key=key, tenant=tenant, work=work)
+    return [{
+        "tenant": tenant, "work": work, "operation": row["attemptOperation"],
+        "attempt": row["attempt"]["id"], "action": row["attempt"]["action"],
+        "revision": row["attempt"]["revision"], "layer": "sandbox",
+        "event": hashlib.sha256(_canonical([tenant, work, row["seq"]])).hexdigest(),
+        **{k: row[k] for k in ("at", "seq", "code", "kind")},
+    } for row in evidence["signed_events"] if row["attempt"] is not None]
 
 
 class _Arguments(argparse.ArgumentParser):
+    def parse_args(self, args=None, namespace=None):
+        # An unpadded raw Ed25519 key may start with '-' (base64url).
+        parts = []
+        for arg in sys.argv[1:] if args is None else args:
+            if (parts and parts[-1] in ("--key", "--receiver-key")
+                    and _text(arg, r"-[A-Za-z0-9_-]{42}")):
+                parts[-1] += "=" + arg
+            else:
+                parts.append(arg)
+        return super().parse_args(parts, namespace)
+
     def error(self, message):
         raise argparse.ArgumentError(None, "missing or invalid audit arguments")
 
@@ -224,11 +348,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--key", required=True)
     parser.add_argument("--tenant", required=True)
     parser.add_argument("--work", required=True)
+    parser.add_argument("--evidence", action="store_true", help="include signed event references")
+    parser.add_argument("--ingress", type=Path, help="separate unverified Harness declarations")
     try:
         args = parser.parse_args(argv)
-        report = verify_handover(
-            _read_report(args.file), key=args.key, tenant=args.tenant, work=args.work,
-        )
+        blob = _read_report(args.file)
+        pins = dict(key=args.key, tenant=args.tenant, work=args.work)
+        if args.evidence or args.ingress is not None:
+            claims = status = None
+            if args.ingress is not None:
+                try:
+                    claims = _json(_read_report(args.ingress))
+                    _check(type(claims) is list)
+                except OSError:
+                    status = "unavailable"
+                except ValueError:
+                    status = "invalid"
+            report = verify_handover_evidence(blob, **pins, ingress=claims)
+            if status and report["verification"] == "VERIFIED":
+                report["ingress_status"] = status
+        else:
+            report = verify_handover(blob, **pins)
     except argparse.ArgumentError:
         report = _failure("UNKNOWN", "HANDOVER_ARGUMENTS")
     except OSError:
@@ -236,6 +376,8 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError:
         report = _failure("FAILED", "HANDOVER_INVALID")
     print(_canonical(report).decode("utf-8"))
+    if report.get("ingress_status") in ("invalid", "unavailable"):
+        return 1 if report["ingress_status"] == "invalid" else 2
     return {"VERIFIED": 0, "FAILED": 1, "UNKNOWN": 2}[report["verification"]]
 
 
