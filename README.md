@@ -14,20 +14,25 @@ You keep the final decision to accept or reject the result. Connecting OWP to an
 
 [Verify a signed sample locally](https://openworkproof.com/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_en) · Inspect a synthetic evidence bundle and see which decision remains with the reviewer.
 
-[Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Docs](#documentation) · [Community](#community-and-contributing)
+[Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Ticket handover](#verify-a-ticket-handover) · [Docs](#documentation) · [Community](#community-and-contributing)
 
-Current release: **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
+Current release: **1.7.0** · [PyPI](https://pypi.org/project/openworkproof/1.7.0/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.7.0) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.7.0)
 
 ## What can you do with it?
 
 | Your task | What OWP helps you do | Start here |
 | --- | --- | --- |
 | Review an agent's work records | Check signed task scope, recorded actions and evidence; export a bundle another reviewer can inspect. Your integration must supply the records. | [MCP tools](https://github.com/dengyier/OpenWorkProof/blob/main/MCP_SERVER.md), [offline verification](https://github.com/dengyier/OpenWorkProof/blob/main/docs/offline-verification.md) |
+| Can an agent still act after access is revoked? | Check the current delegation with your authority adapter. Review the data-use permit and audit trail for the handover. | [Authorization and receipt checks](#verify-a-ticket-handover) · Python and CLI |
 | Let Codex edit a preview copy | Explicitly allow supported text edits inside one preview directory and reject out-of-scope requests in the guarded launch path. | [Guard setup](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/agent-guard-onboarding.en.md) — experimental |
 | Review Slips alert data | Group supplied JSONL alerts into review cases, inspect simulated decisions and export a signed evidence bundle. | [SOC walkthrough](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/soc-reference.md) — reference implementation |
 | Add evidence review to a delivery workflow | Integrate verification into a GitHub Action or your own agent workflow, then keep human acceptance as a separate step. | [GitHub Action example](https://github.com/dengyier/OpenWorkProof/blob/main/examples/github-action/README.md), [integration details](https://github.com/dengyier/OpenWorkProof/blob/main/docs/reference/project-overview-en.md#integration-paths) |
 
 OWP does not automatically watch every agent or tool on your computer. Fleet permissions, WorkBuddy integration and live SOC remediation are not part of the verified release paths above.
+
+### Upgrading an existing installation
+
+[Upgrade to 1.7.0 or opt into 1.7.x patch checks on launch](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/upgrading.md). If your client pins an older version, update that entry and restart the server. [Subscribe to releases](https://github.com/dengyier/OpenWorkProof/releases.atom) for new version notices.
 
 ## Get started with MCP
 
@@ -38,7 +43,7 @@ You need Python **3.10+**, [uv](https://docs.astral.sh/uv/getting-started/instal
   "mcpServers": {
     "openworkproof": {
       "command": "uvx",
-      "args": ["openworkproof==1.6.1"]
+      "args": ["openworkproof==1.7.0"]
     }
   }
 }
@@ -79,7 +84,7 @@ The recorded live-host baseline covers **macOS, Python 3.12 and Codex CLI 0.147.
 Install the CLI package, then run these commands from your target Git project after creating a `preview` directory and a text file such as `preview/index.html`:
 
 ```sh
-uv tool install --python 3.12 'openworkproof==1.6.1'
+uv tool install --python 3.12 'openworkproof==1.7.0'
 owp-guard install --project "$(pwd -P)" --allow-dir preview
 owp-guard enable --project "$(pwd -P)"
 owp-guard doctor --project "$(pwd -P)"
@@ -102,6 +107,32 @@ owp-aisoc verify /path/to/soc-review
 ```
 
 These formats and their trust requirements differ. Follow the [Core verification guide](https://github.com/dengyier/OpenWorkProof/blob/main/docs/offline-verification.md) or [SOC trust guide](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/soc-reference.md#cli-and-independent-verification). Obtain expected public keys and checkpoints through a separate trusted route; copying them from an untrusted bundle does not establish who you are trusting.
+
+## Verify a ticket handover
+
+**New in 1.7.0.** Use these checks through the Python API or command line. The MCP server still exposes the same 32 tools. Live checks require a trusted authority adapter.
+
+The local inbox accepted two operations. Both receiver receipts refer to the first operation. A second copy of the same signed record counts once. Two independent acceptances for that operation raise a conflict. Either way, the second operation remains unconfirmed.
+
+| Question | What to check |
+| --- | --- |
+| Was the action still authorized? | [Check the current delegation](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/live-agency.md) against a trusted authority. A historical approval cannot establish current access. |
+| Which data could be used? | Review the [purpose, sources, recipients and limits](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/data-use.md) in the permit and [verify the signed usage record](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/use-audit.md). |
+| Where did a request stop? | [Compare attempts](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/handover-audit.md) across unsigned workspace reports and signed local events. A retry has a new attempt ID. |
+| Did the receiver accept it? | [Verify the receiver's signed decisions](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/handover-receipts.md) with a separately trusted key. Missing evidence stays `unknown`. A conflicting receipt is flagged without resending the operation. |
+
+Install in a virtual environment and inspect the required inputs. Obtain both public keys independently of the files you are checking.
+
+```sh
+python -m pip install 'openworkproof==1.7.0'
+python -m openworkproof.handover_receipts --help
+```
+
+From a source checkout with `dev` dependencies, run the synthetic tests offline.
+
+```sh
+PYTHONPATH=src python -m pytest -q tests/test_handover_attempts.py tests/test_handover_receipts.py
+```
 
 ## What a result means
 

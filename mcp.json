@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.dengyier/OpenWorkProof",
-  "description": "Verifiable agent evidence; opt-in Codex guard and reference SOC alert review.",
+  "description": "Verify agent work and review SOC alerts via MCP. Check handover receipts via Python or CLI.",
   "repository": {
     "url": "https://github.com/dengyier/OpenWorkProof",
     "source": "github"
@@ -11,12 +11,12 @@
     "name": "dengyier & Tim Shing（成孝添）"
   },
   "license": "Apache-2.0 AND MIT",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "openworkproof",
-      "version": "1.6.1",
+      "version": "1.7.0",
       "transport": {
         "type": "stdio"
       }
@@ -29,6 +29,11 @@
     "audit",
     "signing",
     "work-contract",
-    "mcp-server"
+    "mcp-server",
+    "agent-security",
+    "access-revocation",
+    "data-use-control",
+    "audit-trail",
+    "signed-receipts"
   ]
 }

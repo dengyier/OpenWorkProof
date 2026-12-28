@@ -12,20 +12,25 @@ OpenWorkProof（OWP）是一套面向 Agent 开发者和团队的开源工具。
 
 [本地核验一份签名样例](https://openworkproof.com/zh-cn/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_cn) · 查看合成证据包，了解哪些决定仍需复核人作出。
 
-[开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [文档](#文档入口) · [社区](#社区与参与)
+[开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [工单交接核验](#核对一笔工单交接) · [文档](#文档入口) · [社区](#社区与参与)
 
-当前版本：**1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [发行说明](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
+当前版本：**1.7.0** · [PyPI](https://pypi.org/project/openworkproof/1.7.0/) · [发行说明](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.7.0) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.7.0)
 
 ## 能帮你完成哪些事？
 
 | 你要做的事 | OWP 能提供什么 | 从哪里开始 |
 | --- | --- | --- |
 | 复核 Agent 的工作记录 | 核对签名任务范围、已记录的动作与证据，并导出供其他人检查的证据包；执行记录需要由你的集成提供。 | [MCP 工具](MCP_SERVER.md)、[离线验证](docs/offline-verification.md) |
+| 撤权后 Agent 还能执行吗？ | 通过接入的授权源核对当前委托，复核数据用途许可、工单操作记录和独立回执。 | [工单交接核验](#核对一笔工单交接) · Python 和命令行 |
 | 让 Codex 修改预览副本 | 在受支持的启动方式中，明确允许一个预览目录内的文本修改，执行前拒绝越界请求。 | [Guard 接入](docs/integrations/agent-guard-onboarding.md)，实验性功能 |
 | 整理 Slips 告警数据 | 将提供的 JSONL 告警按来源窗口组成案例，查看模拟决定并导出签名证据包。 | [SOC 使用流程](docs/integrations/soc-reference.md)，参考实现 |
 | 给交付流程增加证据复核 | 把验证接入 GitHub Action 或自有 Agent 流程，并将人工验收保留为独立步骤。 | [GitHub Action 示例](examples/github-action/README.md)、[集成说明](docs/reference/project-overview-zh-CN.md#接入方式) |
 
 OWP 不会自动监控电脑上所有 Agent 和工具。多个 Agent 的统一权限管理、WorkBuddy 接入和真实 SOC 主机处置，不在上述已经核验的发行路径中。
+
+### 已安装旧版的用户
+
+[升级至 1.7.0 或自选启动时检查 1.7.x 补丁](docs/integrations/upgrading.md)。客户端如果锁定了旧版本，请修改对应配置并重启服务。也可以[订阅新版本通知](https://github.com/dengyier/OpenWorkProof/releases.atom)。
 
 ## 通过 MCP 开始使用
 
@@ -36,7 +41,7 @@ OWP 不会自动监控电脑上所有 Agent 和工具。多个 Agent 的统一�
   "mcpServers": {
     "openworkproof": {
       "command": "uvx",
-      "args": ["openworkproof==1.6.1"]
+      "args": ["openworkproof==1.7.0"]
     }
   }
 }
@@ -77,7 +82,7 @@ Skill 不会自动配置 MCP 或开启 Guard，仍需单独完成前面的 MCP �
 安装 CLI 后，在目标 Git 项目里创建 `preview` 目录和 `preview/index.html` 这样的文本文件，再运行：
 
 ```sh
-uv tool install --python 3.12 'openworkproof==1.6.1'
+uv tool install --python 3.12 'openworkproof==1.7.0'
 owp-guard install --project "$(pwd -P)" --allow-dir preview
 owp-guard enable --project "$(pwd -P)"
 owp-guard doctor --project "$(pwd -P)"
@@ -100,6 +105,32 @@ owp-aisoc verify /path/to/soc-review
 ```
 
 这些包的格式和信任要求不同，请分别阅读 [Core 离线验证](docs/offline-verification.md)与 [SOC 信任说明](docs/integrations/soc-reference.md#cli-and-independent-verification)。预期公钥和检查点需要从独立可信渠道取得；从不可信包中复制同名文件，不能建立独立信任。
+
+## 核对一笔工单交接
+
+**1.7.0 新增**。工单核验随 Python 包安装。通过 Python 接口或命令行使用，MCP 仍提供原有 32 个工具。在线核权需要接入可信授权源。
+
+假设本机受理了两笔操作，接收方也有两条回执，但都指向第一笔。如果是同一份签名记录重复送达，只计一次。如果是两次独立受理，就标记冲突。两种情况下，第二笔都仍然缺少确认。
+
+| 你要确认什么 | 核对方法 |
+| --- | --- |
+| 现在还有权执行吗？ | 通过可信授权源[核对当前委托](docs/integrations/live-agency.md)。历史批准只能说明当时的决定。 |
+| 哪些数据可用于这项任务？ | 查看许可中的[用途、来源、接收方和额度](docs/integrations/data-use.md)，再[核验签名使用记录](docs/integrations/use-audit.md)。 |
+| 请求在哪一层被拦下？ | [按尝试号核对](docs/integrations/handover-audit.md)工作区的未签名声明和授权库的签名事件。每次重试都有新的尝试号。 |
+| 对方受理了吗？ | 用独立核实的收件公钥[逐笔核验回执](docs/integrations/handover-receipts.md)。缺证时保留 `unknown`，发现冲突时标明原因，不自动重发。 |
+
+在独立的 Python 环境中安装后，可先查看逐笔核对需要的输入。请通过可信渠道分别取得本机和接收方的公钥。
+
+```sh
+python -m pip install 'openworkproof==1.7.0'
+python -m openworkproof.handover_receipts --help
+```
+
+使用源码时，安装 `dev` 依赖后可在工程根目录运行合成测试。
+
+```sh
+PYTHONPATH=src python -m pytest -q tests/test_handover_attempts.py tests/test_handover_receipts.py
+```
 
 ## 如何理解结果
 
