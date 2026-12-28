@@ -12,7 +12,7 @@ OpenWorkProof（OWP）是一套面向 Agent 开发者和团队的开源工具。
 
 [本地核验一份签名样例](https://openworkproof.com/zh-cn/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_cn) · 查看合成证据包，了解哪些决定仍需复核人作出。
 
-[开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [文档](#文档入口) · [社区](#社区与参与)
+[开始使用](#通过-mcp-开始使用) · [Codex 目录保护](#试用-codex-预览目录保护) · [工单交接预览](#核对一笔工单交接) · [文档](#文档入口) · [社区](#社区与参与)
 
 当前版本：**1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [发行说明](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
 
@@ -100,6 +100,25 @@ owp-aisoc verify /path/to/soc-review
 ```
 
 这些包的格式和信任要求不同，请分别阅读 [Core 离线验证](docs/offline-verification.md)与 [SOC 信任说明](docs/integrations/soc-reference.md#cli-and-independent-verification)。预期公钥和检查点需要从独立可信渠道取得；从不可信包中复制同名文件，不能建立独立信任。
+
+## 核对一笔工单交接
+
+**源码预览 · `codex/owp-p0-handover-20261228`**。以下功能需要这个分支的源码和 Python 依赖。已发布的 1.6.1 软件包尚未包含这些模块。
+
+假设本机受理了两笔操作，接收方也有两条回执，但都指向第一笔。如果是同一份签名记录重复送达，只计一次。如果是两次独立受理，就标记冲突。两种情况下，第二笔都仍然缺少确认。
+
+| 你要确认什么 | 核对方法 |
+| --- | --- |
+| 现在还有权执行吗？ | 通过可信授权源[核对当前委托](docs/integrations/live-agency.md)。历史批准只能说明当时的决定。 |
+| 哪些数据可用于这项任务？ | 查看许可中的[用途、来源、接收方和额度](docs/integrations/data-use.md)，再[核验签名使用记录](docs/integrations/use-audit.md)。 |
+| 请求在哪一层被拦下？ | [按尝试号核对](docs/integrations/handover-audit.md)工作区的未签名声明和授权库的签名事件。每次重试都有新的尝试号。 |
+| 对方受理了吗？ | 用独立核实的收件公钥[逐笔核验回执](docs/integrations/handover-receipts.md)。缺证时保留 `unknown`，发现冲突时标明原因，不自动重发。 |
+
+安装 `dev` 测试依赖后，在工程根目录运行以下合成用例，无需客户数据或在线服务。
+
+```sh
+PYTHONPATH=src python -m pytest -q tests/test_handover_attempts.py tests/test_handover_receipts.py
+```
 
 ## 如何理解结果
 
