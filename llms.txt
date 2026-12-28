@@ -25,6 +25,7 @@ The optional `openworkproof-soc-review` Agent Skill is installable with `npx ski
 - [English README](https://github.com/dengyier/OpenWorkProof/blob/main/README.md): Who it helps, practical tasks, installation, first-run examples and capability limits.
 - [中文说明](https://github.com/dengyier/OpenWorkProof/blob/main/README_zh-CN.md): Complete Chinese counterpart to the English README.
 - [Legacy English URL](https://github.com/dengyier/OpenWorkProof/blob/main/README_en.md): Compatibility navigation to the canonical English README.
+- [Upgrade guide](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/upgrading.md) for pinned MCP configurations, opt-in patch updates and rollback.
 - [MCP setup and all 32 tools](https://github.com/dengyier/OpenWorkProof/blob/main/MCP_SERVER.md): Local connection configuration, alert-review prompt and tool permissions.
 - [SOC reference workflow](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/soc-reference.md): Supplied-alert review, trust input formats and verification limits.
 - [Codex Guard onboarding](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/agent-guard-onboarding.md): Separate scope review, activation, probe, doctor and guarded execution.

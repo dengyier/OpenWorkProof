@@ -23,6 +23,7 @@
     "agent-authorization",
     "signing",
     "compliance",
-    "eu-ai-act"
+    "eu-ai-act",
+    "agent-security"
   ]
 }

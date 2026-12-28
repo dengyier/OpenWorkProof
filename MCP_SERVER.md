@@ -20,6 +20,8 @@ You can start with the synthetic alert example below without creating signing ke
 
 The SOC workflow uses a deterministic investigation stub and simulated actions. It does not scan or remediate real hosts. MCP installation does not activate OWP Guard or protect other tools in your Agent.
 
+**Already installed?** [Update an older pin, follow 1.7.x patches or roll back](docs/integrations/upgrading.md). Both 1.6.1 and 1.7.0 expose 32 tools.
+
 ## 1. Connect the local server
 
 You need a local MCP client that can launch a **stdio** command, `uv`/`uvx`, and Python 3.10 or newer for the package. The client starts and manages the server process; there is no hosted OWP endpoint or API key in this setup.

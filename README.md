@@ -23,11 +23,16 @@ Current release: **1.7.0** · [PyPI](https://pypi.org/project/openworkproof/1.7.
 | Your task | What OWP helps you do | Start here |
 | --- | --- | --- |
 | Review an agent's work records | Check signed task scope, recorded actions and evidence; export a bundle another reviewer can inspect. Your integration must supply the records. | [MCP tools](https://github.com/dengyier/OpenWorkProof/blob/main/MCP_SERVER.md), [offline verification](https://github.com/dengyier/OpenWorkProof/blob/main/docs/offline-verification.md) |
+| Can an agent still act after access is revoked? | Check the current delegation with your authority adapter. Review the data-use permit and audit trail for the handover. | [Authorization and receipt checks](#verify-a-ticket-handover) · Python and CLI |
 | Let Codex edit a preview copy | Explicitly allow supported text edits inside one preview directory and reject out-of-scope requests in the guarded launch path. | [Guard setup](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/agent-guard-onboarding.en.md) — experimental |
 | Review Slips alert data | Group supplied JSONL alerts into review cases, inspect simulated decisions and export a signed evidence bundle. | [SOC walkthrough](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/soc-reference.md) — reference implementation |
 | Add evidence review to a delivery workflow | Integrate verification into a GitHub Action or your own agent workflow, then keep human acceptance as a separate step. | [GitHub Action example](https://github.com/dengyier/OpenWorkProof/blob/main/examples/github-action/README.md), [integration details](https://github.com/dengyier/OpenWorkProof/blob/main/docs/reference/project-overview-en.md#integration-paths) |
 
 OWP does not automatically watch every agent or tool on your computer. Fleet permissions, WorkBuddy integration and live SOC remediation are not part of the verified release paths above.
+
+### Upgrading an existing installation
+
+[Upgrade to 1.7.0 or opt into 1.7.x patch checks on launch](https://github.com/dengyier/OpenWorkProof/blob/main/docs/integrations/upgrading.md). If your client pins an older version, update that entry and restart the server. [Subscribe to releases](https://github.com/dengyier/OpenWorkProof/releases.atom) for new version notices.
 
 ## Get started with MCP
 

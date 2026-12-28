@@ -32,7 +32,12 @@
         "audit",
         "signing",
         "work-contract",
-        "mcp-server"
+        "mcp-server",
+        "agent-security",
+        "access-revocation",
+        "data-use-control",
+        "audit-trail",
+        "signed-receipts"
       ]
     }
   }

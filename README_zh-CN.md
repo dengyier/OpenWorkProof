@@ -21,11 +21,16 @@ OpenWorkProof（OWP）是一套面向 Agent 开发者和团队的开源工具。
 | 你要做的事 | OWP 能提供什么 | 从哪里开始 |
 | --- | --- | --- |
 | 复核 Agent 的工作记录 | 核对签名任务范围、已记录的动作与证据，并导出供其他人检查的证据包；执行记录需要由你的集成提供。 | [MCP 工具](MCP_SERVER.md)、[离线验证](docs/offline-verification.md) |
+| 撤权后 Agent 还能执行吗？ | 通过接入的授权源核对当前委托，复核数据用途许可、工单操作记录和独立回执。 | [工单交接核验](#核对一笔工单交接) · Python 和命令行 |
 | 让 Codex 修改预览副本 | 在受支持的启动方式中，明确允许一个预览目录内的文本修改，执行前拒绝越界请求。 | [Guard 接入](docs/integrations/agent-guard-onboarding.md)，实验性功能 |
 | 整理 Slips 告警数据 | 将提供的 JSONL 告警按来源窗口组成案例，查看模拟决定并导出签名证据包。 | [SOC 使用流程](docs/integrations/soc-reference.md)，参考实现 |
 | 给交付流程增加证据复核 | 把验证接入 GitHub Action 或自有 Agent 流程，并将人工验收保留为独立步骤。 | [GitHub Action 示例](examples/github-action/README.md)、[集成说明](docs/reference/project-overview-zh-CN.md#接入方式) |
 
 OWP 不会自动监控电脑上所有 Agent 和工具。多个 Agent 的统一权限管理、WorkBuddy 接入和真实 SOC 主机处置，不在上述已经核验的发行路径中。
+
+### 已安装旧版的用户
+
+[升级至 1.7.0 或自选启动时检查 1.7.x 补丁](docs/integrations/upgrading.md)。客户端如果锁定了旧版本，请修改对应配置并重启服务。也可以[订阅新版本通知](https://github.com/dengyier/OpenWorkProof/releases.atom)。
 
 ## 通过 MCP 开始使用
 
