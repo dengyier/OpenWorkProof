@@ -11,7 +11,7 @@ An agent has finished a change. Before approving a release, check which action t
 
 ## Which verifier should I run?
 
-Choose by the format you received. The examples use [OpenWorkProof 1.6.1](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1). For the first row, follow the sample guide to install the package and run the command inside the unzipped directory. For the remaining rows, use an environment with the relevant CLI installed and replace the example path with your bundle directory.
+Choose by the format you received. The examples use [OpenWorkProof 1.7.0](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.7.0). For the first row, follow the sample guide to install the package and run the command inside the unzipped directory. For the remaining rows, use an environment with the relevant CLI installed and replace the example path with your bundle directory.
 
 | What you have | Command |
 | --- | --- |
@@ -19,6 +19,10 @@ Choose by the format you received. The examples use [OpenWorkProof 1.6.1](https:
 | Core Surface Bundle from a delivery workflow | `owp surface-verify /path/to/surface-bundle` |
 | Core Acceptance Bundle with a signed decision | `owp acceptance-bundle-verify /path/to/acceptance-bundle` |
 | SOC reference output from a Slips alert review | `owp-aisoc verify /path/to/soc-review` |
+
+## Did the receiver accept the handover?
+
+Use the [handover guide](https://github.com/dengyier/OpenWorkProof/blob/main/README.md#verify-a-ticket-handover) to match each local operation to the receiver's signed records. Two receipts for the same operation leave another operation unconfirmed. Check the original operation ID before retrying. A receipt alone cannot establish that a person read or accepted the work.
 
 ## What does the result let me conclude?
 

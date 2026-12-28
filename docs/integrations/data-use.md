@@ -1,8 +1,8 @@
 # Short-lived data-use permits / 短时数据使用许可
 
-Local candidate for a POSIX issuer. The runner reads signed snapshots. An authorized operator reviews the exact work binding, task purpose, source IDs, model recipients and quota before each issuance. The operator must verify the binding against an independent view of the approved work. Treat every downloaded request as untrusted.
+The local issuer CLI requires a POSIX system. The runner reads signed snapshots. An authorized operator reviews the exact work binding, task purpose, source IDs, model recipients and quota before each issuance. The operator must verify the binding against an independent view of the approved work. Treat every downloaded request as untrusted.
 
-本地候选实现。业务授权人核对任务、用途、来源、模型接收方和额度，并从可信任务界面独立核对绑定值。请求文件本身没有审批效力。签发机保存私钥，运行方只需固定公钥和快照目录的只读权限。
+本地签发命令需要 POSIX 系统。业务授权人核对任务、用途、来源、模型接收方和额度，并从可信任务界面独立核对绑定值。请求文件本身没有审批效力。签发机保存私钥，运行方只需固定公钥和快照目录的只读权限。
 
 ## Local exercise / 本地练习
 

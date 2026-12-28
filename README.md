@@ -14,9 +14,9 @@ You keep the final decision to accept or reject the result. Connecting OWP to an
 
 [Verify a signed sample locally](https://openworkproof.com/docs/verify-evidence/?utm_source=github&utm_medium=referral&utm_campaign=owp_review_30d&utm_content=readme_en) · Inspect a synthetic evidence bundle and see which decision remains with the reviewer.
 
-[Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Handover preview](#verify-a-ticket-handover) · [Docs](#documentation) · [Community](#community-and-contributing)
+[Get started](#get-started-with-mcp) · [Codex Guard](#try-codex-preview-protection) · [Ticket handover](#verify-a-ticket-handover) · [Docs](#documentation) · [Community](#community-and-contributing)
 
-Current release: **1.6.1** · [PyPI](https://pypi.org/project/openworkproof/1.6.1/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.6.1) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.6.1)
+Current release: **1.7.0** · [PyPI](https://pypi.org/project/openworkproof/1.7.0/) · [Release notes](https://github.com/dengyier/OpenWorkProof/releases/tag/v1.7.0) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.dengyier%2FOpenWorkProof/versions/1.7.0)
 
 ## What can you do with it?
 
@@ -38,7 +38,7 @@ You need Python **3.10+**, [uv](https://docs.astral.sh/uv/getting-started/instal
   "mcpServers": {
     "openworkproof": {
       "command": "uvx",
-      "args": ["openworkproof==1.6.1"]
+      "args": ["openworkproof==1.7.0"]
     }
   }
 }
@@ -79,7 +79,7 @@ The recorded live-host baseline covers **macOS, Python 3.12 and Codex CLI 0.147.
 Install the CLI package, then run these commands from your target Git project after creating a `preview` directory and a text file such as `preview/index.html`:
 
 ```sh
-uv tool install --python 3.12 'openworkproof==1.6.1'
+uv tool install --python 3.12 'openworkproof==1.7.0'
 owp-guard install --project "$(pwd -P)" --allow-dir preview
 owp-guard enable --project "$(pwd -P)"
 owp-guard doctor --project "$(pwd -P)"
@@ -105,18 +105,25 @@ These formats and their trust requirements differ. Follow the [Core verification
 
 ## Verify a ticket handover
 
-**Source preview** · [简体中文预览](https://github.com/dengyier/OpenWorkProof/blob/codex/owp-p0-handover-20261228/README_zh-CN.md#核对一笔工单交接). Use the `codex/owp-p0-handover-20261228` branch. The published 1.6.1 package predates these modules.
+**New in 1.7.0.** Use these checks through the Python API or command line. The MCP server still exposes the same 32 tools. Live checks require a trusted authority adapter.
 
 The local inbox accepted two operations. Both receiver receipts refer to the first operation. A second copy of the same signed record counts once. Two independent acceptances for that operation raise a conflict. Either way, the second operation remains unconfirmed.
 
 | Question | What to check |
 | --- | --- |
-| Was the action still authorized? | [Check the current delegation](https://github.com/dengyier/OpenWorkProof/blob/3791eb80342950c8af2663504be38d7fbe062b19/docs/integrations/live-agency.md) against a trusted authority. A historical approval cannot establish current access. |
-| Which data could be used? | Review the [purpose, sources, recipients and limits](https://github.com/dengyier/OpenWorkProof/blob/3791eb80342950c8af2663504be38d7fbe062b19/docs/integrations/data-use.md) in the permit and [verify the signed usage record](https://github.com/dengyier/OpenWorkProof/blob/3791eb80342950c8af2663504be38d7fbe062b19/docs/integrations/use-audit.md). |
-| Where did a request stop? | [Compare attempts](https://github.com/dengyier/OpenWorkProof/blob/3791eb80342950c8af2663504be38d7fbe062b19/docs/integrations/handover-audit.md) across unsigned workspace reports and signed local events. A retry has a new attempt ID. |
-| Did the receiver accept it? | [Verify the receiver's signed decisions](https://github.com/dengyier/OpenWorkProof/blob/3791eb80342950c8af2663504be38d7fbe062b19/docs/integrations/handover-receipts.md) with a separately trusted key. Missing evidence stays `unknown`. A conflicting receipt is flagged without resending the operation. |
+| Was the action still authorized? | [Check the current delegation](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/live-agency.md) against a trusted authority. A historical approval cannot establish current access. |
+| Which data could be used? | Review the [purpose, sources, recipients and limits](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/data-use.md) in the permit and [verify the signed usage record](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/use-audit.md). |
+| Where did a request stop? | [Compare attempts](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/handover-audit.md) across unsigned workspace reports and signed local events. A retry has a new attempt ID. |
+| Did the receiver accept it? | [Verify the receiver's signed decisions](https://github.com/dengyier/OpenWorkProof/blob/v1.7.0/docs/integrations/handover-receipts.md) with a separately trusted key. Missing evidence stays `unknown`. A conflicting receipt is flagged without resending the operation. |
 
-With the `dev` dependencies installed, run the synthetic tests from the repository root. No customer records or live services are needed.
+Install in a virtual environment and inspect the required inputs. Obtain both public keys independently of the files you are checking.
+
+```sh
+python -m pip install 'openworkproof==1.7.0'
+python -m openworkproof.handover_receipts --help
+```
+
+From a source checkout with `dev` dependencies, run the synthetic tests offline.
 
 ```sh
 PYTHONPATH=src python -m pytest -q tests/test_handover_attempts.py tests/test_handover_receipts.py

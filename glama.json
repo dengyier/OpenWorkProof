@@ -1,6 +1,6 @@
 {
   "display_name": "OpenWorkProof",
-  "description": "Check what an AI agent was authorized to do and what its signed evidence supports. Includes reference SOC alert review and a separately enabled Codex preview-directory Guard; installing MCP does not activate Guard.",
+  "description": "Check signed agent work and review supplied SOC alerts with 32 local MCP tools. The Python package also checks data-use permits and handover receipts via API or CLI. Codex Guard requires separate setup.",
   "category": "Security",
   "server": {
     "type": "stdio",
